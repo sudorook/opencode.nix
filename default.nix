@@ -26,6 +26,7 @@
   no4bit = ["fp8" "bf16" "fp16" "unknown"]; # "fp4" would also cover nvfp4
   vision = ["text" "image/jpeg" "image/png" "image/webp"];
   documents = vision ++ ["application/pdf"];
+  openaiEfforts = ["none" "low" "medium" "high" "xhigh" "max"];
   anthropicEfforts = ["low" "medium" "high" "xhigh" "max"];
 
   defaultCatalog = {
@@ -52,18 +53,15 @@
       };
     };
     glm = {
-      id = "z-ai/glm-5.3";
-      name = "GLM-5.3";
-      released = "2026-08-14";
+      id = "z-ai/glm-5.4";
+      name = "GLM-5.4";
+      released = "2026-12-02";
       context = 400000;
       maxContext = 1000000;
       input = vision;
-      efforts = ["low" "high" "max"];
+      efforts = ["low" "high" "max"]; # as GLM-5.3; the release catalog predates 5.4
       settings.reasoning.effort = "high";
-      settings.provider = {
-        quantizations = no4bit;
-        ignore = ["featherless"]; # 262K window
-      };
+      settings.provider.quantizations = no4bit;
     };
     glmFlash = {
       id = "z-ai/glm-5.3-flash";
@@ -74,6 +72,26 @@
       input = vision;
       efforts = ["low" "high" "max"];
       settings.provider.quantizations = no4bit;
+    };
+    qwen = {
+      id = "qwen/qwen4-35b-a3b";
+      name = "Qwen4 35B A3B";
+      released = "2026-12-04";
+      context = 256000;
+      maxContext = 1000000;
+      output = 65536; # most endpoints' maximum
+      input = vision;
+      efforts = ["low" "medium" "high"];
+      settings.reasoning.effort = "medium";
+      settings.provider = {
+        quantizations = no4bit;
+        ignore = [
+          "io-net" # 262K window
+          "venice" # 500K window
+          "featherless" # 32K output
+          "primeintellect/fast" # priority tier, 2x price
+        ];
+      };
     };
     deepseek = {
       id = "deepseek/deepseek-v4.1-flash-1017";
@@ -90,7 +108,8 @@
       };
     };
 
-    # Closed models, still zero data retention through Vertex and Bedrock.
+    # Closed models, still zero data retention: Anthropic's through Vertex
+    # and Bedrock, OpenAI's through OpenAI and Azure.
     opus = {
       id = "anthropic/claude-opus-5.5";
       name = "Claude Opus 5.5";
@@ -119,6 +138,26 @@
       maxContext = 1000000;
       input = documents;
       efforts = ["none"] ++ anthropicEfforts;
+    };
+    gpt = {
+      id = "openai/gpt-5.6-sol";
+      name = "GPT-5.6 Sol";
+      released = "2026-07-09";
+      context = 272000; # 2x price from 272K prompt tokens
+      maxContext = 1000000;
+      input = documents;
+      efforts = openaiEfforts;
+      settings.reasoning.effort = "high";
+    };
+    gptTerra = {
+      id = "openai/gpt-5.6-terra";
+      name = "GPT-5.6 Terra";
+      released = "2026-07-09";
+      context = 272000;
+      maxContext = 1000000;
+      input = documents;
+      efforts = openaiEfforts;
+      settings.reasoning.effort = "high";
     };
   };
 
@@ -573,7 +612,7 @@ in {
       }) {
       default = "kimi"; # agents without their own model; /models per session
       plan = "kimi";
-      build = "kimi";
+      build = "qwen";
       researcher = "deepseek"; # null: the parent session's model
       title = "deepseek";
     };
