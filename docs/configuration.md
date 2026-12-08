@@ -230,12 +230,12 @@ The prompt files are prose only; the module writes the frontmatter
 
 `./install.sh` copies `config/` to `~/.config/opencode`:
 
-| File                   | Holds                                                                     |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `opencode.jsonc`       | compaction and the file watcher's ignore list. Copied only if missing     |
-| `cli.json`             | the theme and notifications. Copied only if missing                       |
-| `AGENTS.md`            | instructions for every session: commits, the sandbox, `.plans/`, spelling |
-| `themes/nightfox.json` | the Nightfox theme (Dayfox in light mode)                                 |
+| File                   | Holds                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `opencode.jsonc`       | compaction and the file watcher's ignore list. Copied only if missing                     |
+| `cli.json`             | the theme and notifications. Copied only if missing                                       |
+| `AGENTS.md`            | instructions for every session: commits, the sandbox, `.plans/`, spelling                 |
+| `themes/nightfox.json` | Nightfox over Plasma's dark background, as in the Claude Code theme; Dayfox in light mode |
 
 OpenCode writes to `opencode.jsonc` and `cli.json` itself (`/shell`, the
 theme picker), so `install.sh` shows a diff instead of replacing them once

@@ -51,7 +51,12 @@
     "lorange": "#955f61",
     "lpink": "#a440b5",
     "ldiffAddBg": "#d6e2d2",
-    "ldiffDelBg": "#ecd3d3"
+    "ldiffDelBg": "#ecd3d3",
+    "plasmaBg": "#232627",
+    "surface": "#2b3b51",
+    "surfaceHigh": "#38475b",
+    "subtle": "#575860",
+    "inactive": "#707178"
   },
   "theme": {
     "primary": {
@@ -91,19 +96,19 @@
       "light": "lcomment"
     },
     "background": {
-      "dark": "bg1",
+      "dark": "plasmaBg",
       "light": "lbg1"
     },
     "backgroundPanel": {
-      "dark": "bg2",
+      "dark": "surface",
       "light": "lbg0"
     },
     "backgroundElement": {
-      "dark": "bg3",
+      "dark": "surfaceHigh",
       "light": "lbg2"
     },
     "border": {
-      "dark": "fg3",
+      "dark": "inactive",
       "light": "lbg4"
     },
     "borderActive": {
@@ -111,7 +116,7 @@
       "light": "lblue"
     },
     "borderSubtle": {
-      "dark": "bg4",
+      "dark": "subtle",
       "light": "lbg3"
     },
     "diffAdded": {
@@ -147,7 +152,7 @@
       "light": "ldiffDelBg"
     },
     "diffContextBg": {
-      "dark": "bg1",
+      "dark": "plasmaBg",
       "light": "lbg1"
     },
     "diffLineNumber": {
