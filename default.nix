@@ -495,8 +495,13 @@
 
   p = rel: cfg.promptsDir + "/${rel}";
 
+  # An agent's body replaces OpenCode's whole system prompt, its tool
+  # guidance and the prompts tuned for GPT, Claude and Kimi included. So
+  # agents that need a role (plan, researcher) get common.md ahead of it,
+  # and build has none: it keeps OpenCode's prompt, and /implement brings
+  # the rules for carrying out a plan.
   mkAgent = {
-    body,
+    body ? null,
     description,
     mode,
     role ? null,
@@ -512,8 +517,8 @@
         ++ lib.optional (role != null && cfg.roles.${role} != null) "model: ${builtins.toJSON (ref cfg.roles.${role})}"
         ++ ["permissions: ${builtins.toJSON permissions}"]
       )
-      + "\n---\n\n"
-      + prompt body
+      + "\n---\n"
+      + lib.optionalString (body != null) ("\n" + prompt (p "agents/common.md") + prompt body)
     );
 
   mkCommand = {
@@ -535,7 +540,6 @@
       description = "Analysis and planning. Reads and reasons; never modifies files.";
     };
     "opencode/agents/build.md" = mkAgent {
-      body = p "agents/build.md";
       mode = "primary";
       role = "build";
       permissions = buildPermissions;
@@ -656,7 +660,7 @@ in {
       type = types.path;
       default = ./prompts;
       defaultText = lib.literalExpression "./prompts";
-      description = "Contains agents/{plan,build,researcher}.md and commands/implement.md, prose only.";
+      description = "Contains agents/{common,plan,researcher}.md and commands/implement.md, prose only.";
     };
 
     bashRules = mkOption {

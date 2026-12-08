@@ -19,7 +19,7 @@ and what this changes.
 | --------------------- | ----------------------- | ---------------------------------------------------------------- |
 | `default.nix`         |                         | the module: models, agents, permissions, a wrapped `opencode`    |
 | `module/sandbox.sh`   | the Nix store           | the shell OpenCode runs commands in (bubblewrap)                 |
-| `prompts/`            | `/etc/opencode/`        | the plan, build and researcher agents and `/implement`, as prose |
+| `prompts/`            | `/etc/opencode/`        | the plan and researcher prompts, their shared harness text, `/implement` |
 | `config/`             | `~/.config/opencode/`   | personal preferences: `opencode.jsonc`, `cli.json`, `AGENTS.md`, the Nightfox theme |
 | `install.sh`          |                         | copies `config/` into place                                      |
 | `tests/`              |                         | `sandbox-test.sh`: checks the sandbox without calling a model    |
