@@ -448,9 +448,10 @@
         ["*>*" "ask"]
       ]
     );
-  # Edits inside the project don't ask, as with Codex; outside it they still
-  # need external_directory approval.
-  buildPermissions = [(rule "edit" "*" "allow")];
+  # Edits inside the project don't ask, as with Codex. Paths inside it are
+  # relative; anything absolute is outside and asks, which also covers
+  # OpenCode's worktree_remove, checked only as an edit.
+  buildPermissions = rules "edit" [["*" "allow"] ["/*" "ask"]];
   researcherPermissions = [
     (rule "edit" "*" "deny")
     (rule "shell" "*" "deny")
