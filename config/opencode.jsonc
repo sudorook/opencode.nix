@@ -7,8 +7,6 @@
   // writes here (/shell and similar), so install.sh only copies it when you
   // don't have one yet.
 
-  "default_agent": "plan",
-
   "compaction": { "auto": true },
 
   "watcher": {

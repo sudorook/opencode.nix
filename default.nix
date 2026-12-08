@@ -231,7 +231,7 @@
           };
           # No prices: OpenRouter reports what each request cost.
           api.chat-completions = {
-            base_url = "https://openrouter.ai/api/v1";
+            base_url = openrouterURL;
             sdk = {
               aisdk = "@openrouter/ai-sdk-provider";
               opencodeai = "@opencode/ai/providers/openrouter";
@@ -243,6 +243,7 @@
   });
 
   ref = key: "openrouter/${cfg.catalog.${key}.id}";
+  openrouterURL = "https://openrouter.ai/api/v1";
 
   # Context profiles: `opencode-profile large` prints a config that raises
   # every model's window, for OPENCODE_CONFIG_CONTENT.
@@ -265,12 +266,10 @@
     esac
   '';
 
-  # Defaults you may change per session or override per project: the
-  # default model and each model's window and routing. Loaded through
-  # OPENCODE_CONFIG, above ~/.config/opencode but below project files.
+  # Each model's window, routing and default effort. Loaded through
+  # OPENCODE_CONFIG, above ~/.config/opencode but below project files, so
+  # `opencode-profile` can still raise the windows.
   defaults = pkgs.writeText "opencode-defaults.json" (builtins.toJSON {
-    model = ref cfg.roles.default;
-    agents.title.model = ref cfg.roles.title;
     providers.openrouter.models = modelsAt profiles.default;
   });
 
@@ -478,13 +477,23 @@
     websearch = false;
     # Formatters would run outside the sandbox, on files the model wrote.
     formatter = false;
-    providers.openrouter.settings = {
-      baseURL = "https://openrouter.ai/api/v1";
-      provider = {
-        zdr = true;
-        data_collection = "deny";
+    # A model's own baseURL outranks the provider's, so a project could
+    # send a model's requests, and your OpenRouter key, to its own server.
+    # Pin every catalog model's, and the models that agents use without
+    # being picked: the default, the title agent's, the default agent.
+    providers.openrouter = {
+      settings = {
+        baseURL = openrouterURL;
+        provider = {
+          zdr = true;
+          data_collection = "deny";
+        };
       };
+      models = lib.mapAttrs' (_: m: lib.nameValuePair m.id {settings.baseURL = openrouterURL;}) cfg.catalog;
     };
+    model = ref cfg.roles.default;
+    agents.title.model = ref cfg.roles.title;
+    default_agent = "plan";
   });
 
   # ── Agents and commands ───────────────────────────────────────────
@@ -571,6 +580,7 @@
       "${defaults}"
       "${catalogFile}"
       toolsPath
+      "projectConfig=${lib.boolToString cfg.projectConfig}"
     ]
     ++ map toString (lib.attrValues etcFiles)));
 
@@ -588,6 +598,7 @@
         --set OPENCODE_DISABLE_AUTOUPDATE 1 \
         --set OPENCODE_DISABLE_FREE_MODELS 1 \
         --set OPENCODE_DISABLE_CLAUDE_CODE 1 \
+        ${lib.optionalString (!cfg.projectConfig) "--set OPENCODE_DISABLE_PROJECT_CONFIG 1"} \
         --run '[ -r /etc/opencode/opencode.json ] || { echo "opencode: /etc/opencode/opencode.json is missing; refusing to start" >&2; exit 1; }' \
         --run 's="''${XDG_STATE_HOME:-$HOME/.local/state}/opencode"' \
         --run 'if [ "$(${coreutils}/cat "$s/nix-generation" 2>/dev/null)" != ${generation} ]; then ${lib.getExe cfg.package} service stop >/dev/null 2>&1 || true; ${coreutils}/mkdir -p "$s" && echo ${generation} >"$s/nix-generation"; fi'
@@ -706,6 +717,18 @@ in {
       internal = true;
       readOnly = true;
       description = "The generated files, for inspection and tests.";
+    };
+
+    projectConfig = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Read projects' own configuration: opencode.json, .opencode/ (agents,
+        commands, skills) and AGENTS.md. OpenCode has no trust prompt, so a
+        cloned project's files load at once; the managed file limits them but
+        can't stop a model they define from reaching compaction or their own
+        agents. Off by default, like Codex for projects you haven't trusted.
+      '';
     };
 
     logRetentionDays = mkOption {
