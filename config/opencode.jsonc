@@ -1,24 +1,15 @@
 {
   "$schema": "https://opencode.ai/config.json",
 
-  // model, providers, agent models and permissions come from the Nix overlay
-  // (OPENCODE_CONFIG), which loads after this file and wins on conflicts.
-  // Don't set them here.
+  // ~/.config/opencode/opencode.jsonc: your preferences. The models, the
+  // sandbox, the policies and the privacy settings come from the module
+  // (/etc/opencode and the wrapper) and outrank this file. OpenCode also
+  // writes here (/shell and similar), so install.sh only copies it when you
+  // don't have one yet.
 
   "default_agent": "plan",
 
-  // Only OpenRouter can be used, whatever is in auth.json or the environment.
-  "policies": [
-    { "action": "provider.use", "resource": "*", "effect": "deny" },
-    { "action": "provider.use", "resource": "openrouter", "effect": "allow" },
-  ],
-
-  "update": "disable", // nixpkgs manages the binary
-  "share": "disabled",
-
   "compaction": { "auto": true },
-
-  // "formatter" left out on purpose (off by default). Enable it per project.
 
   "watcher": {
     "ignore": [
