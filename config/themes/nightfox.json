@@ -95,15 +95,15 @@
       "light": "lbg1"
     },
     "backgroundPanel": {
-      "dark": "bg0",
+      "dark": "bg2",
       "light": "lbg0"
     },
     "backgroundElement": {
-      "dark": "bg2",
+      "dark": "bg3",
       "light": "lbg2"
     },
     "border": {
-      "dark": "bg4",
+      "dark": "fg3",
       "light": "lbg4"
     },
     "borderActive": {
@@ -111,7 +111,7 @@
       "light": "lblue"
     },
     "borderSubtle": {
-      "dark": "bg3",
+      "dark": "bg4",
       "light": "lbg3"
     },
     "diffAdded": {
