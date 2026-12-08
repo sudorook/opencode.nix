@@ -10,24 +10,26 @@ A NixOS module (no flakes or home-manager needed) for
 - refuse destructive commands, plugins and MCP servers
 - turn off sharing, update checks and web search
 
-[docs/security.md](docs/security.md) explains what OpenCode does by default
-and what this changes.
+It is the OpenCode counterpart of the Codex and Claude Code modules next to
+it, with the same command rules, the same `.plans/` workflow and the same
+theme.
 
 ## Files
 
-| Path                  | Goes to                 | Purpose                                                          |
-| --------------------- | ----------------------- | ---------------------------------------------------------------- |
-| `default.nix`         |                         | the module: models, agents, permissions, a wrapped `opencode`    |
-| `module/sandbox.sh`   | the Nix store           | the shell OpenCode runs commands in (bubblewrap)                 |
-| `prompts/`            | `/etc/opencode/`        | the plan and researcher prompts, their shared harness text, `/implement` |
-| `config/`             | `~/.config/opencode/`   | personal preferences: `opencode.jsonc`, `cli.json`, `AGENTS.md`, the Nightfox theme |
-| `install.sh`          |                         | copies `config/` into place                                      |
-| `tests/`              |                         | `sandbox-test.sh`: checks the sandbox without calling a model    |
+| Path                | Goes to               | Purpose                                                                             |
+| ------------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| `default.nix`       |                       | the module: options, models, agents, permissions, the wrapped `opencode`            |
+| `module/sandbox.sh` | the Nix store         | the shell OpenCode runs commands in (bubblewrap)                                    |
+| `prompts/`          | `/etc/opencode/`      | the plan and researcher prompts, their shared harness text, `/implement`            |
+| `config/`           | `~/.config/opencode/` | personal preferences: `opencode.jsonc`, `cli.json`, `AGENTS.md`, the Nightfox theme |
+| `install.sh`        |                       | copies `config/` into place                                                         |
+| `tests/`            |                       | `sandbox-test.sh`: checks the sandbox without calling a model                       |
+| `docs/`             |                       | the documentation, listed at the end                                                |
 
 The module writes `/etc/opencode/opencode.json`, OpenCode's managed
-configuration. It loads after every other file, and its policies win over
-any other file's, so a project can't loosen them. `config/` holds personal
-taste; edit it freely.
+configuration. It loads after every other file and its policies are
+checked first, so neither your config nor a project's can loosen them.
+`config/` holds personal taste; edit it freely.
 
 ## Install
 
@@ -46,110 +48,71 @@ taste; edit it freely.
 tests/sandbox-test.sh   # checks the sandbox without calling a model
 ```
 
-Options (see `default.nix` for all):
-
-- `programs.opencode.catalog`: the models (below).
-- `programs.opencode.roles`: which model each agent uses.
-- `programs.opencode.extraTools`: tools to add to OpenCode's `PATH`.
-- `programs.opencode.bashRules`: commands that ask or are refused.
-- `programs.opencode.logRetentionDays`: how long logs are kept (30 days).
+Coming from the OpenCode 1 version of this module, remove its leftover
+links first; see [troubleshooting.md](docs/troubleshooting.md#leftovers-from-the-opencode-1-module).
 
 ## First run
 
 1. In OpenRouter's privacy settings, allow only zero-data-retention
-   endpoints. The module asks for them on every request, but the account
-   setting also covers anything a project adds.
+   endpoints. The module asks for them on every request; the account
+   setting also covers models a project defines itself.
 2. Create an API key there and run `opencode auth login openrouter`.
-3. Run `opencode` in a project folder. The plan agent starts.
+3. Run `opencode` in a project folder, not in `~`. The plan agent starts.
 
-## Models and agents
+## Working with it
 
-OpenCode bundles a model list from its release date, which nixpkgs keeps
-fixed. The module replaces it: OpenCode offers exactly the models in
-`programs.opencode.catalog` and fetches no list from the internet. To add a
-model, give it an entry; its page on OpenRouter lists the id,
-release date and context window.
+1. **Plan.** Describe the change. The plan agent (Kimi K3.1 Pro) reads the
+   code, asks what's unclear, and writes `.plans/<name>.md`. It can't edit
+   anything else, and asks before any command that isn't read-only.
+2. **Implement.** It ends with `/implement .plans/<name>.md`. Run that: the
+   build agent (Qwen4 35B A3B) follows the plan step by step, edits inside
+   the project without asking, runs the plan's checks, and stops to report
+   when something doesn't match.
+3. **Commit.** Commits work in the sandbox; `git push` is refused, so
+   publishing stays yours.
 
-| Agent      | Model (role)            | Does                                                           |
-| ---------- | ----------------------- | -------------------------------------------------------------- |
-| plan       | Kimi K3.1 Pro (`plan`)  | reads and plans; writes only `.plans/<name>.md`                |
-| build      | Qwen4 35B A3B (`build`) | carries out a plan: edits without asking, builds, runs tests   |
-| researcher | DeepSeek V4.1 Flash     | read-only survey the plan agent delegates to                   |
+`/models` changes the model of the current agent in this session; pick a
+reasoning effort there too (`#low`, `#high`). To change an agent's model
+for good, set `programs.opencode.roles`.
 
-The plan agent ends with `/implement .plans/<name>.md`, which hands the plan
-to the build agent. Each agent uses its own model until you pick one with
-`/models`; that pins the model for the whole session, both agents included.
-Reasoning effort is a variant: pick `#low`, `#high` and so on in `/models`.
-
-Also in the list: GLM-5.4, GLM-5.3 Flash, and, still with zero data
-retention, Claude Opus, Sonnet and Haiku 5.5 and GPT-5.6 Sol and Terra.
-
-Windows are set below each model's maximum to keep costs down. For a larger
-one in a single session:
-
-```sh
-OPENCODE_CONFIG_CONTENT="$(opencode-profile large)" opencode   # or max
-```
+The models are Kimi K3.1 Pro, GLM-5.4, GLM-5.3 Flash, Qwen4 35B A3B and
+DeepSeek V4.1 Flash, plus, still with zero data retention, Claude Opus,
+Sonnet and Haiku 5.5 and GPT-5.6 Sol and Terra. The list is fixed by the
+module, not by the OpenCode release; see
+[configuration.md](docs/configuration.md#models) to change it.
 
 ## Network
 
-The model's commands have no network. To give one project network, list
-its folder in `~/.config/opencode/sandbox-network`, one per line; a folder
-covers the projects inside it:
+The model's commands have no network. For a project that needs it, add its
+folder to `~/.config/opencode/sandbox-network`, one per line. It takes
+effect at the next command, and it is all or nothing: every site, and your
+local network too. See [sandbox.md](docs/sandbox.md#network).
 
-```
-/home/you/research
-```
+## Project configuration
 
-The next command in that project sees the network; no restart needed. Unlike
-Codex's network profile, this is all or nothing: every site, and your local
-network too. Keep the list to projects you wouldn't mind leaking.
-
-OpenCode's own `webfetch` tool runs outside the sandbox and asks before each
-fetch.
-
-## Per-project settings
-
-A project's `opencode.json`, `.opencode/opencode.json` and `.opencode/`
-agents and commands load above `~/.config/opencode`. OpenCode has no trust
-prompt: they load as soon as you start OpenCode there, including in a
-repository you just cloned.
-
-What a project file can't change: the managed file. It can't add providers,
-plugins or MCP servers, turn on web search or formatters, change the shell
-(so not the sandbox), lift the refused commands, or read your credentials
-with the file tools. It can turn asks into allows: reading files outside the
-project, `webfetch`, edits. Look at a cloned project's `.opencode/` and
-`opencode.json` before starting OpenCode in it.
-
-Commands in the sandbox can't change these files, and the file tools refuse
-to.
+OpenCode has no trust prompt: a project's `opencode.json`, `.opencode/` and
+`AGENTS.md` would load as soon as you start OpenCode in it, including a
+repository you just cloned. So the module turns project configuration off,
+as Codex ignores a project it hasn't trusted. Your own
+`~/.config/opencode/AGENTS.md` still loads. Read
+[third-party-projects.md](docs/third-party-projects.md) before setting
+`programs.opencode.projectConfig = true`.
 
 ## What a change needs
 
-| You change                               | Then                                          |
-| ---------------------------------------- | --------------------------------------------- |
-| `default.nix`, `module/` or `prompts/`   | `sudo nixos-rebuild switch`, restart OpenCode |
-| `config/`                                | `./install.sh`, restart OpenCode              |
-| `~/.config/opencode/sandbox-network`     | nothing                                       |
-| a project's `opencode.json`/`.opencode/` | restart OpenCode in that project              |
+| You change                                      | Then                                          |
+| ----------------------------------------------- | --------------------------------------------- |
+| an option, `default.nix`, `module/`, `prompts/` | `sudo nixos-rebuild switch`, restart OpenCode |
+| `config/`                                       | `./install.sh`, restart OpenCode              |
+| `~/.config/opencode/sandbox-network`            | nothing                                       |
 
-A rebuild also stops OpenCode's background service, so the next start uses
-the new environment.
+## Documentation
 
-## If something fails
-
-- **`opencode sandbox: start OpenCode in a project folder`.** Commands
-  never run with your whole home folder writable. Start OpenCode in a
-  project, not in `~`.
-- **A tool needs a path the sandbox hides.** Add a `--ro-bind-try` for the
-  narrowest path in `module/sandbox.sh`, then rebuild.
-- **A tool isn't found.** The sandbox keeps your `PATH`, but `~/.nix-profile`
-  is hidden. Add it with `programs.opencode.extraTools`, or start OpenCode
-  from the project's dev shell.
-- **`git submodule update` fails.** `.git/modules` is read-only; run it
-  yourself.
-- **`nix build` or `nix develop` fails inside OpenCode.** That's by design:
-  the daemon socket is hidden. Enter the dev shell before starting OpenCode.
-- **A model is missing or old.** Edit `programs.opencode.catalog`; the
-  release's own list is ignored on purpose.
+| Page                                                 | Contents                                                                    |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Third-party projects](docs/third-party-projects.md) | project configuration: why it's off, what turning it on allows              |
+| [Security and privacy](docs/security.md)             | what OpenCode does by default, what the module changes, what it can't cover |
+| [Configuration](docs/configuration.md)               | options, installed files, configuration layers, models, agents, prompts     |
+| [Permissions](docs/permissions.md)                   | what is refused, asked or allowed, per agent, and how to change it          |
+| [Sandbox](docs/sandbox.md)                           | what commands can reach, network per project, extending it                  |
+| [Troubleshooting](docs/troubleshooting.md)           | debug commands, known errors, upgrading from the OpenCode 1 module          |
