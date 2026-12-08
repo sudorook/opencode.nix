@@ -1,0 +1,40 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // model, providers, agent models and permissions come from the Nix overlay
+  // (OPENCODE_CONFIG), which loads after this file and wins on conflicts.
+  // Don't set them here.
+
+  "default_agent": "plan",
+
+  // Only OpenRouter can be used, whatever is in auth.json or the environment.
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "openrouter", "effect": "allow" },
+  ],
+
+  "update": "disable", // nixpkgs manages the binary
+  "share": "disabled",
+
+  "compaction": { "auto": true },
+
+  // "formatter" left out on purpose (off by default). Enable it per project.
+
+  "watcher": {
+    "ignore": [
+      ".git/**",
+      "node_modules/**",
+      "target/**",
+      "build/**",
+      "out/**",
+      "cmake-build-*/**",
+      ".cache/**", // clangd index
+      "dist/**",
+      ".direnv/**",
+      "__pycache__/**",
+      ".venv/**",
+      "result",
+      "result-*",
+    ],
+  },
+}
