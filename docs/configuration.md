@@ -153,15 +153,15 @@ release date and window, and the providers tab the endpoints, their
 quantization and limits.
 
 ```nix
-programs.opencode.catalog.gemini = {
-  id = "google/gemini-4-argon";
-  name = "Gemini 4 Argon";
-  released = "2026-10-13";
-  context = 400000;
+programs.opencode.catalog.minimax = {
+  id = "minimax/minimax-m3.1-flash";
+  name = "MiniMax M3.1 Flash";
+  released = "2026-10-19";
+  context = 256000;
   maxContext = 1000000;
-  input = [ "text" "image/png" "image/jpeg" "image/webp" "application/pdf" ];
-  efforts = [ "low" "medium" "high" ];
-  settings.reasoning.effort = "high";
+  input = [ "text" "image/png" "image/jpeg" "image/webp" ];
+  efforts = [ "low" "medium" "high" "xhigh" "max" ];
+  settings.provider.quantizations = [ "fp8" "bf16" "fp16" "unknown" ];
 };
 ```
 
