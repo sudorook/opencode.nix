@@ -230,19 +230,22 @@ The prompt files are prose only; the module writes the frontmatter
 
 `./install.sh` copies `config/` to `~/.config/opencode`:
 
-| File                   | Holds                                                                                     |
-| ---------------------- | ----------------------------------------------------------------------------------------- |
-| `opencode.jsonc`       | compaction and the file watcher's ignore list. Copied only if missing                     |
-| `cli.json`             | the theme and notifications. Copied only if missing                                       |
-| `AGENTS.md`            | instructions for every session: commits, the sandbox, `.plans/`, spelling                 |
-| `themes/nightfox.json` | Nightfox over Plasma's dark background, as in the Claude Code theme; Dayfox in light mode |
+| File                       | Holds                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `opencode.jsonc`           | compaction and the file watcher's ignore list. Copied only if missing                     |
+| `cli.json`                 | the theme and notifications. Copied only if missing                                       |
+| `AGENTS.md`                | instructions for every session: commits, the sandbox, `.plans/`, spelling                 |
+| `themes/nightfox.json`     | Nightfox over Plasma's dark background, as in the Claude Code theme; Dayfox in light mode |
+| `commands/commit-dates.md` | `/commit-dates <start> [workday] [max N/day]` or `off`: dates new commits to a schedule   |
 
 OpenCode writes to `opencode.jsonc` and `cli.json` itself (`/shell`, the
 theme picker), so `install.sh` shows a diff instead of replacing them once
 they exist. Anything else it replaces is first copied to `<file>.bak`.
 
-Skills in `~/.agents/skills`, such as the Codex module's `commit-dates`,
-load in OpenCode too.
+`/commit-dates` is a command, not a skill, because only you can run a
+command, and it takes arguments. The model can't start it on its own.
+OpenCode also loads skills from `~/.agents/skills`, where other tools may
+install their own.
 
 ## What a change needs
 

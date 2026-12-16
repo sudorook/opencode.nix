@@ -16,15 +16,15 @@ theme.
 
 ## Files
 
-| Path                | Goes to               | Purpose                                                                             |
-| ------------------- | --------------------- | ----------------------------------------------------------------------------------- |
-| `default.nix`       |                       | the module: options, models, agents, permissions, the wrapped `opencode`            |
-| `module/sandbox.sh` | the Nix store         | the shell OpenCode runs commands in (bubblewrap)                                    |
-| `prompts/`          | `/etc/opencode/`      | the plan and researcher prompts, their shared harness text, `/implement`            |
-| `config/`           | `~/.config/opencode/` | personal preferences: `opencode.jsonc`, `cli.json`, `AGENTS.md`, the Nightfox theme |
-| `install.sh`        |                       | copies `config/` into place                                                         |
-| `tests/`            |                       | `sandbox-test.sh`: checks the sandbox without calling a model                       |
-| `docs/`             |                       | the documentation, listed at the end                                                |
+| Path                | Goes to               | Purpose                                                                                              |
+| ------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `default.nix`       |                       | the module: options, models, agents, permissions, the wrapped `opencode`                             |
+| `module/sandbox.sh` | the Nix store         | the shell OpenCode runs commands in (bubblewrap)                                                     |
+| `prompts/`          | `/etc/opencode/`      | the plan and researcher prompts, their shared harness text, `/implement`                             |
+| `config/`           | `~/.config/opencode/` | personal preferences: `opencode.jsonc`, `cli.json`, `AGENTS.md`, the Nightfox theme, `/commit-dates` |
+| `install.sh`        |                       | copies `config/` into place                                                                          |
+| `tests/`            |                       | `sandbox-test.sh`: checks the sandbox without calling a model                                        |
+| `docs/`             |                       | the documentation, listed at the end                                                                 |
 
 The module writes `/etc/opencode/opencode.json`, OpenCode's managed
 configuration. It loads after every other file and its policies are
